@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { Body, Button, ErrorText, Input, Screen, Title } from '@/components/ui';
@@ -12,22 +13,27 @@ export default function CrewSetup() {
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Once in a crew (or if we already were), reload the profile and go to the board.
+  async function enter(error: { message: string } | null) {
+    if (error && !error.message.includes('already in a crew')) return setError(error.message);
+    await refresh();
+    router.replace('/');
+  }
+
   async function create() {
     setBusy('create');
     setError(null);
     const { error } = await supabase.rpc('create_crew', { crew_name: crewName.trim() || 'Our Crew' });
+    await enter(error);
     setBusy(null);
-    if (error) setError(error.message);
-    else await refresh();
   }
 
   async function join() {
     setBusy('join');
     setError(null);
     const { error } = await supabase.rpc('join_crew', { code });
+    await enter(error);
     setBusy(null);
-    if (error) setError(error.message);
-    else await refresh();
   }
 
   return (
