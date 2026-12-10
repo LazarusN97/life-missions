@@ -5,8 +5,12 @@ import { AppState, Platform } from 'react-native';
 
 import type { Database } from '@/types/database';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
+// Accept common copy-paste variants: trailing slash, /rest/v1 suffix, quotes, spaces.
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim()
+  .replace(/^["']|["']$/g, '')
+  .replace(/\/(rest|auth)\/v1\/?.*$/, '')
+  .replace(/\/+$/, '');
+const key = process.env.EXPO_PUBLIC_SUPABASE_KEY?.trim().replace(/^["']|["']$/g, '');
 
 if (!url || !key) {
   throw new Error(
