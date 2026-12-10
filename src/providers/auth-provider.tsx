@@ -10,6 +10,7 @@ type AuthState = {
   profile: Profile | null;
   crew: Crew | null;
   crewmates: Profile[];
+  loadError: string | null;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -22,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [crew, setCrew] = useState<Crew | null>(null);
   const [crewmates, setCrewmates] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async (s: Session | null) => {
     if (!s) {
@@ -30,7 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCrewmates([]);
       return;
     }
-    const { data: me } = await supabase.from('profiles').select('*').eq('id', s.user.id).single();
+    const { data: me, error } = await supabase.from('profiles').select('*').eq('id', s.user.id).single();
+    setLoadError(error ? `Couldn't load your profile: ${error.message}` : null);
     setProfile(me ?? null);
     if (me?.crew_id) {
       const [{ data: c }, { data: mates }] = await Promise.all([
@@ -81,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     crew,
     crewmates,
+    loadError,
     refresh: () => load(session),
     signOut: async () => {
       await supabase.auth.signOut();

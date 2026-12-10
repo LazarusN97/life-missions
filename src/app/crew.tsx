@@ -7,7 +7,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { colors } from '@/theme';
 
 export default function CrewSetup() {
-  const { profile, refresh, signOut } = useAuth();
+  const { profile, loadError, refresh, signOut } = useAuth();
   const [crewName, setCrewName] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
@@ -51,7 +51,7 @@ export default function CrewSetup() {
       <Input placeholder="Invite code" autoCapitalize="characters" value={code} onChangeText={setCode} />
       <Button variant="ghost" label="Join crew" onPress={join} loading={busy === 'join'} />
 
-      <ErrorText message={error} />
+      <ErrorText message={error ?? loadError} />
       <Button variant="ghost" label="Sign out" onPress={signOut} />
     </Screen>
   );

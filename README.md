@@ -16,7 +16,7 @@ All rules live in the database (`supabase/migrations`), so they can't be bypasse
 ## Setup
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. In the Supabase dashboard, open **SQL Editor**, paste the contents of `supabase/migrations/20261210000000_init.sql` and run it.
+2. In the Supabase dashboard, open **SQL Editor** and run each file in `supabase/migrations/` in order (paste its contents, click **Run**, then the next one).
 3. Optional while testing: **Authentication > Sign In / Providers > Email**, turn off "Confirm email" so you can sign in right away.
 4. Copy `.env.example` to `.env` and fill in the project URL and publishable (anon) key from **Project Settings > API**.
 5. Install and run:
