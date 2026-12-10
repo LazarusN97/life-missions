@@ -63,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!profile?.crew_id) return;
     const channel = supabase
-      .channel(`crew-${profile.crew_id}`)
+      .channel(`crew-${profile.crew_id}-${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'profiles', filter: `crew_id=eq.${profile.crew_id}` },

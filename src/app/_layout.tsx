@@ -30,6 +30,8 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn && inCrew}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="mission/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="mission/[id]" />
       </Stack.Protected>
     </Stack>
   );

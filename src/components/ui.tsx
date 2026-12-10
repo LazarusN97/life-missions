@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -16,6 +18,21 @@ export function Screen({ children }: { children: ReactNode }) {
   return <View style={styles.screen}>{children}</View>;
 }
 
+export function ScrollScreen({ children, header }: { children: ReactNode; header?: ReactNode }) {
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
+      {header}
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+export function SectionTitle({ children }: { children: ReactNode }) {
+  return <Text style={styles.section}>{children}</Text>;
+}
+
 export function Title({ style, ...props }: TextProps) {
   return <Text style={[styles.title, style]} {...props} />;
 }
@@ -24,8 +41,8 @@ export function Body({ style, ...props }: TextProps) {
   return <Text style={[styles.body, style]} {...props} />;
 }
 
-export function Input(props: TextInputProps) {
-  return <TextInput placeholderTextColor={colors.muted} style={styles.input} {...props} />;
+export function Input({ style, ...props }: TextInputProps) {
+  return <TextInput placeholderTextColor={colors.muted} style={[styles.input, style]} {...props} />;
 }
 
 export function Button({
@@ -37,7 +54,7 @@ export function Button({
   label: string;
   onPress: () => void;
   loading?: boolean;
-  variant?: 'primary' | 'ghost';
+  variant?: 'primary' | 'ghost' | 'danger' | 'success';
 }) {
   return (
     <Pressable
@@ -46,6 +63,8 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         variant === 'ghost' && styles.ghost,
+        variant === 'danger' && { backgroundColor: colors.danger },
+        variant === 'success' && { backgroundColor: colors.green },
         pressed && { opacity: 0.7 },
       ]}>
       {loading ? (
@@ -69,6 +88,15 @@ const styles = StyleSheet.create({
     padding: spacing(6),
     justifyContent: 'center',
     gap: spacing(3),
+  },
+  scroll: { padding: spacing(5), gap: spacing(3), paddingBottom: spacing(16) },
+  section: {
+    color: colors.cyan,
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+    marginTop: spacing(4),
   },
   title: {
     color: colors.pink,

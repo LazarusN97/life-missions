@@ -31,6 +31,6 @@ All rules live in the database (`supabase/migrations`), so they can't be bypasse
 ## Roadmap
 
 1. ✅ Foundation: app skeleton, accounts, crew linking, database
-2. Mission loop screens: create, accept, submit, confirm, mission board
+2. ✅ Mission loop screens: create, accept, submit, confirm, mission board
 3. The look: neon night-city style, "Mission Passed" screens, sounds, ranks
 4. Push notifications and installing on both phones
