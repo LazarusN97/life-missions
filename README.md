@@ -28,6 +28,15 @@ All rules live in the database (`supabase/migrations`), so they can't be bypasse
 
 6. Install **Expo Go** on both phones and scan the QR code.
 
+## Web app (install from the browser)
+
+The same code runs as an installable web app, hosted free on [Vercel](https://vercel.com):
+
+1. Sign up at vercel.com with GitHub, click **Add New → Project**, and import `life-missions`.
+2. Under **Environment Variables**, add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY`.
+3. Click **Deploy**. Every push to `main` redeploys automatically.
+4. On a phone, open the site and choose **Add to Home Screen** (iPhone: Share button in Safari; Android: Chrome menu → Install app).
+
 ## Roadmap
 
 1. ✅ Foundation: app skeleton, accounts, crew linking, database
