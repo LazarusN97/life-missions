@@ -3,18 +3,21 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Body, Button, ErrorText, Input, ScrollScreen, SectionTitle, Title } from '@/components/ui';
-import { useCrewData } from '@/hooks/use-crew-data';
 import { canConfirm, deadlineText, statusLabel } from '@/lib/missions';
 import { supabase } from '@/lib/supabase';
+import { money, rankFor } from '@/lib/ranks';
 import { useAuth } from '@/providers/auth-provider';
-import { colors, spacing } from '@/theme';
+import { useCelebration } from '@/providers/celebration-provider';
+import { useCrewData } from '@/providers/crew-data-provider';
+import { colors, fonts, spacing } from '@/theme';
 
 type Action = 'accept' | 'decline' | 'submit' | 'approve' | 'reject' | 'fail' | 'cancel';
 
 export default function MissionDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, crewmates } = useAuth();
-  const { missions, loading } = useCrewData();
+  const { missions, loading, statFor } = useCrewData();
+  const { celebrate } = useCelebration();
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,8 +55,17 @@ export default function MissionDetail() {
             ? await supabase.rpc('cancel_mission', { p_mission_id: id })
             : await supabase.rpc('review_mission', { p_mission_id: id, p_decision: action, p_note: n });
     setBusy(null);
-    if (error) setError(error.message);
-    else setNote('');
+    if (error) return setError(error.message);
+    setNote('');
+    const who = mission.assignee_id === me ? 'you' : nameOf(mission.assignee_id);
+    if (action === 'approve') {
+      const before = rankFor(statFor(mission.assignee_id)?.lifetime_earned ?? 0);
+      const after = rankFor((statFor(mission.assignee_id)?.lifetime_earned ?? 0) + mission.points);
+      celebrate({ kind: 'passed', line: `+${money(mission.points)} for ${who}`, detail: mission.title });
+      if (after.index > before.index) celebrate({ kind: 'rankup', line: after.current.name, detail: `${who} reached a new rank` });
+    }
+    if (action === 'fail') celebrate({ kind: 'failed', line: mission.title });
+    if (action === 'approve' || action === 'fail' || action === 'decline' || action === 'cancel') router.back();
   }
 
   const showNote = (s === 'accepted' && isAssignee) || (s === 'submitted' && confirmer);
@@ -65,7 +77,7 @@ export default function MissionDetail() {
         <Button variant="ghost" label="← Back" onPress={() => router.back()} />
         <Text style={styles.status}>{statusLabel[s]}</Text>
         <Title style={{ color: colors.text }}>{mission.title}</Title>
-        <Text style={styles.points}>${mission.points}</Text>
+        <Text style={styles.points}>{money(mission.points)}</Text>
 
         <View style={styles.meta}>
           <Meta label="From" value={nameOf(mission.giver_id)} />
@@ -116,7 +128,7 @@ export default function MissionDetail() {
           {s === 'submitted' && confirmer && (
             <>
               <Button
-                label={`Confirm · pay $${mission.points}`}
+                label={`Confirm · pay ${money(mission.points)}`}
                 variant="success"
                 onPress={() => run('approve')}
                 loading={busy === 'approve'}
@@ -150,10 +162,10 @@ function Meta({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  status: { color: colors.cyan, fontSize: 13, fontWeight: '800', letterSpacing: 2, textTransform: 'uppercase' },
-  points: { color: colors.green, fontSize: 32, fontWeight: '900' },
+  status: { fontFamily: fonts.hud, color: colors.cyan, fontSize: 14, letterSpacing: 2, textTransform: 'uppercase' },
+  points: { fontFamily: fonts.hud, color: colors.green, fontSize: 40 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing(6), marginVertical: spacing(2) },
-  metaLabel: { color: colors.muted, fontSize: 11, textTransform: 'uppercase', letterSpacing: 2 },
+  metaLabel: { fontFamily: fonts.hud, color: colors.muted, fontSize: 12, textTransform: 'uppercase', letterSpacing: 2 },
   metaValue: { color: colors.text, fontSize: 16, fontWeight: '700' },
   actions: { gap: spacing(3), marginTop: spacing(4) },
 });

@@ -1,3 +1,4 @@
+import { colors } from '@/theme';
 import type { Mission, MissionStatus } from '@/types/database';
 
 export const ACTIVE: MissionStatus[] = ['offered', 'accepted', 'submitted'];
@@ -11,10 +12,20 @@ export const statusLabel: Record<MissionStatus, string> = {
   offered: 'New offer',
   accepted: 'In progress',
   declined: 'Declined',
-  submitted: 'Waiting for confirmation',
-  completed: 'Mission passed',
-  failed: 'Mission failed',
+  submitted: 'Needs confirming',
+  completed: 'Passed',
+  failed: 'Failed',
   cancelled: 'Called off',
+};
+
+export const statusColor: Record<MissionStatus, string> = {
+  offered: colors.gold,
+  accepted: colors.cyan,
+  submitted: colors.pink,
+  completed: colors.green,
+  failed: colors.danger,
+  declined: colors.muted,
+  cancelled: colors.muted,
 };
 
 export function deadlineText(deadline: string | null) {

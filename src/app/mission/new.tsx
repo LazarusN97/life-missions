@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 
-import { Button, ErrorText, Input, ScrollScreen, SectionTitle, Title } from '@/components/ui';
+import { Button, Chip, ErrorText, Input, Label, ScrollScreen, Title, ui } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
-import { colors, spacing } from '@/theme';
+import { money } from '@/lib/ranks';
+import { colors } from '@/theme';
 
 const DEADLINES = [
   { label: 'None', days: null },
@@ -60,8 +61,8 @@ export default function NewMission() {
       <ScrollScreen>
         <Title>New mission</Title>
 
-        <SectionTitle>For</SectionTitle>
-        <View style={styles.chips}>
+        <Label>For</Label>
+        <View style={ui.chips}>
           {partner && (
             <Chip label={partner.display_name} active={assignee === partner.id} onPress={() => setAssignee(partner.id)} />
           )}
@@ -71,7 +72,7 @@ export default function NewMission() {
           <Text style={styles.hint}>{partner.display_name} will confirm when you finish it.</Text>
         )}
 
-        <SectionTitle>Mission</SectionTitle>
+        <Label>Mission</Label>
         <Input placeholder="e.g. Go to the gym 3 times this week" value={title} onChangeText={setTitle} maxLength={120} />
         <Input
           placeholder="Details (optional)"
@@ -82,16 +83,16 @@ export default function NewMission() {
           style={{ minHeight: 90, textAlignVertical: 'top' }}
         />
 
-        <SectionTitle>Reward</SectionTitle>
+        <Label>Cash reward</Label>
         <Input placeholder="Points" keyboardType="number-pad" value={points} onChangeText={setPoints} />
-        <View style={styles.chips}>
+        <View style={ui.chips}>
           {QUICK_POINTS.map((p) => (
-            <Chip key={p} label={`$${p}`} active={points === String(p)} onPress={() => setPoints(String(p))} />
+            <Chip key={p} label={money(p)} active={points === String(p)} onPress={() => setPoints(String(p))} />
           ))}
         </View>
 
-        <SectionTitle>Deadline</SectionTitle>
-        <View style={styles.chips}>
+        <Label>Deadline</Label>
+        <View style={ui.chips}>
           {DEADLINES.map((d) => (
             <Chip key={d.label} label={d.label} active={deadlineDays === d.days} onPress={() => setDeadlineDays(d.days)} />
           ))}
@@ -105,24 +106,7 @@ export default function NewMission() {
   );
 }
 
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]}>
-      <Text style={[styles.chipText, active && { color: colors.bg }]}>{label}</Text>
-    </Pressable>
-  );
-}
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing(2) },
-  chip: {
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(2),
-  },
-  chipActive: { backgroundColor: colors.cyan, borderColor: colors.cyan },
-  chipText: { color: colors.text, fontWeight: '700' },
   hint: { color: colors.muted, fontSize: 13 },
 });
